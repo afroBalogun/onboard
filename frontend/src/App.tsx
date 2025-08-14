@@ -1,9 +1,10 @@
 import { Outlet } from "react-router";
+import { UserProvider } from "./contexts/context";
 
 export default function App() {
     return (
-        <div>
+        <UserProvider>
             <Outlet/>
-        </div>
+        </UserProvider>
     )
 }

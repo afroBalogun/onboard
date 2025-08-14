@@ -1,19 +1,19 @@
+import { useUserContext } from "@/contexts/context";
 import axios from "axios";
 import React, { useState } from "react";
+import { useNavigate } from "react-router";
 
 export default function Register() {
     const [idType, setIdType] = useState("bvn");
     const [idValue, setIdValue] = useState("");
+    const { user, setUser } = useUserContext();
+    const navigate = useNavigate()
 
     type FormData = {
-        firstName: string;
-        lastName: string;
         documentType: string;
         documentValue?: string;
     };
     const [formData, setFormData] = useState<FormData>({
-        firstName: "",
-        lastName: "",
         documentType: "",
         documentValue: "",
     });
@@ -21,15 +21,19 @@ export default function Register() {
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
         try {
-            const response = await axios.post(
-                "http://localhost:3000/api/users/register",
-                formData
+            const response = await axios.get(
+                `${import.meta.env.VITE_API_URL + formData.documentValue}`,
             );
-            console.log("Success:", response.data);
+            setUser(response.data);
+            navigate("/verify")
+            // console.log("Success:", response.data);
         } catch (error) {
             console.error("Error registering:", error);
         }
     }
+
+    console.log(user);
+    // console.log(formData.documentValue)
 
     return (
         <main className='bg-[#0f427c] h-screen flex flex-col items-center justify-center'>
@@ -37,54 +41,6 @@ export default function Register() {
                 onSubmit={handleSubmit}
                 className='flex flex-col items-center justify-center space-y-4 w-98 px-10 bg-white p-6 rounded-lg shadow-md'
             >
-                <h2 className='text-2xl text-[#0f427c] mb-4 uppercase font-semibold'>
-                    Register
-                </h2>
-                <div className='flex flex-col gap-2 w-full'>
-                    <label
-                        htmlFor='first-name'
-                        className='text-[#414656] font-semibold'
-                    >
-                        First name:
-                    </label>
-                    <input
-                        type='text'
-                        id='first-name'
-                        name='first-name'
-                        className='w-full bg-gray-100 py-2 px-3 focus:outline-blue-500 selection:bg-none text-[#414656]'
-                        required
-                        placeholder='Enter your first name'
-                        value={formData.firstName}
-                        onChange={(e) =>
-                            setFormData({
-                                ...formData,
-                                firstName: e.target.value,
-                            })
-                        }
-                    />
-                </div>
-                <div className='flex flex-col gap-2 w-full'>
-                    <label htmlFor='last-name' 
-                        className='text-[#414656] font-semibold'
-                    >
-                        Last name:
-                    </label>
-                    <input
-                        type='text'
-                        id='last-name'
-                        name='last-name'
-                        className='bg-gray-100 py-2 px-3 focus:outline-blue-500 w-full'
-                        required
-                        placeholder='Enter your last name'
-                        value={formData.lastName}
-                        onChange={(e) =>
-                            setFormData({
-                                ...formData,
-                                lastName: e.target.value,
-                            })
-                        }
-                    />
-                </div>
                 <div className='flex flex-col gap-2 w-full'>
                     <label className='mb-1'>
                         <span className='text-[#414656] font-semibold mr-2'>Register with:</span>
